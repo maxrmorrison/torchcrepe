@@ -41,9 +41,9 @@ def weighted_argmax(logits):
     # Ensure devices are the same (no-op if they are)
     weighted_argmax.weights = weighted_argmax.weights.to(logits.device)
 
-    # Convert to probabilities
-    with torch.no_grad():
-        probs = torch.sigmoid(logits)
+    # Network output is already probabilities (forward ends in sigmoid, matching
+    # the original TensorFlow CREPE); masked bins arrive as -inf, so map them to 0.
+    probs = logits.masked_fill(~torch.isfinite(logits), 0.0)
 
     # Apply weights
     cents = (weighted_argmax.weights * probs).sum(dim=1) / probs.sum(dim=1)
