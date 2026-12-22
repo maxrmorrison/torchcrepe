@@ -41,3 +41,17 @@ def test_median():
     # print(
     #     f"median: {time_median}, deprecated_median: {time_deprecated_median}, speed: {time_deprecated_median / time_median}x"
     # )
+
+
+def test_mean_zero_window():
+    # A window of valid zeros (e.g. zero periodicity in a silent region)
+    # averages to zero, not NaN. Only all-NaN windows are NaN.
+    x = torch.tensor([[0.0, 0.0, 0.0, float("nan"), float("nan"), float("nan")]])
+    result = mean(x, 3)
+    assert result[0, 0].item() == 0.0
+    assert result[0, 1].item() == 0.0
+    assert torch.isnan(result[0, 5])
+
+    # Values that cancel out also average to zero.
+    x = torch.tensor([[-1.0, 2.0, -1.0]])
+    assert mean(x, 3)[0, 1].item() == 0.0

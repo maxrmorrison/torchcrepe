@@ -45,13 +45,10 @@ def mean(signals, win_length=9):
         stride=1,
         padding=win_length // 2,
     )
-    valid_count = valid_count.clamp(min=1)  # Avoid division by zero
-
-    # Perform masked average pooling
-    avg_pooled = sum_pooled / valid_count
-
-    # Fill zero values with NaNs
-    avg_pooled[avg_pooled == 0] = float("nan")
+    # Perform masked average pooling. Windows with no valid elements are
+    # NaN; a window whose valid elements happen to average to zero is 0.
+    avg_pooled = sum_pooled / valid_count.clamp(min=1)
+    avg_pooled[valid_count == 0] = float("nan")
 
     return avg_pooled.squeeze(1)
 
